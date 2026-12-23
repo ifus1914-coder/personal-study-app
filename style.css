@@ -35,3 +35,18 @@
 .weeklyItemScripture .scriptureLink{font-size:13px;font-weight:900;color:#405c3d;text-decoration:none}
 .weeklyScripturePoint{display:block;margin-top:6px;font-size:13px;line-height:1.65;color:#5c6559}
 @media(max-width:640px){.weeklyItemScripture{padding:10px}.weeklyScripturePoint{font-size:12.5px;line-height:1.62}}
+
+
+.weeklyStudyBlocks{display:grid;gap:16px;margin-top:18px}
+.weeklyStudyBlock{padding:18px;border:1px solid #ddd9cf;border-radius:16px;background:#fff;box-shadow:0 3px 12px #2f3b2e0a}
+.weeklyStudyMeta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.weeklyStudyLabel{display:inline-flex;padding:4px 9px;border-radius:999px;background:#52624d;color:#fff;font-size:11px;font-weight:900}
+.weeklyStudyScripture .scriptureLink{font-size:12px;font-weight:900;color:#52624d;text-decoration:none}
+.weeklyStudyBlock h4{margin:0;font-size:18px;line-height:1.5;color:#2f392d}
+.weeklyStudyFocus{margin-top:12px;padding:13px 14px;border-left:4px solid #7d8f74;border-radius:0 11px 11px 0;background:#f3f6f1}
+.weeklyStudyFocus b{display:block;font-size:12px;color:#53614e}
+.weeklyStudyFocus p{margin:5px 0 0;font-size:14px;line-height:1.72;color:#4c5549}
+.weeklyStudyPoints{margin:13px 0 0;padding-left:21px}
+.weeklyStudyPoints>li{margin:12px 0;line-height:1.75;color:#343d32}
+.weeklyStudyPoints .weeklyItemScripture{background:#f8faf7}
+@media(max-width:640px){.weeklyStudyBlocks{gap:14px}.weeklyStudyBlock{padding:15px}.weeklyStudyBlock h4{font-size:17px}.weeklyStudyFocus{padding:12px}.weeklyStudyFocus p{font-size:13.5px}.weeklyStudyPoints{padding-left:18px}}
