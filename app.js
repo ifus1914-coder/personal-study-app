@@ -241,12 +241,21 @@ function weeklyListBlock(title,items,kind){
   if(!Array.isArray(items)||!items.length)return '';
   return '<div class="weeklyInsight '+kind+'"><div class="weeklyInsightTitle">'+esc(title)+'</div><ul>'+items.map(weeklyListItem).join('')+'</ul></div>';
 }
+function weeklyStudyBlockHtml(block,index){
+  if(!block||typeof block!=='object')return '';
+  const points=Array.isArray(block.points)?block.points:[];
+  return '<div class="weeklyStudyBlock"><div class="weeklyStudyMeta">'+(block.label?'<span class="weeklyStudyLabel">'+esc(block.label)+'</span>':'')+(block.scripture?'<span class="weeklyStudyScripture">'+scriptureHtml(block.scripture)+'</span>':'')+'</div>'+(block.title?'<h4>'+esc(block.title)+'</h4>':'')+(block.focus?'<div class="weeklyStudyFocus"><b>'+esc(block.focusLabel||'자료를 살펴보는 방향')+'</b><p>'+esc(block.focus)+'</p></div>':'')+(points.length?'<ul class="weeklyStudyPoints">'+points.map(weeklyListItem).join('')+'</ul>':'')+'</div>';
+}
+function weeklyStudyBlocksHtml(blocks){
+  if(!Array.isArray(blocks)||!blocks.length)return '';
+  return '<div class="weeklyStudyBlocks">'+blocks.map(weeklyStudyBlockHtml).join('')+'</div>';
+}
 function weeklyResourceHtml(r){
   return '<a class="weeklyResource" target="_blank" rel="noopener" href="'+esc(jwLibraryUrl(r.url||''))+'"><span><b>'+esc(r.title||'공식 자료')+'</b>'+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</span><em>열기 ↗</em></a>';
 }
 function weeklyMeetingHtml(x){
   const sections=Array.isArray(x.sections)?x.sections:[];
-  return '<article class="weeklyDoc"><div class="weeklyDocHead"><div class="weeklyWeek">'+esc(x.weekLabel||x.subcategory||'이번 주')+'</div><h2>'+esc(x.title)+'</h2>'+(x.scripture?'<div class="scripture">'+scriptureHtml(x.scripture)+'</div>':'')+(x.intro?'<p>'+esc(x.intro)+'</p>':'')+(x.source?'<a class="weeklyMainLink" target="_blank" rel="noopener" href="'+esc(jwLibraryUrl(x.source))+'">공식 원문 열기 ↗</a>':'')+'</div>'+sections.map((section,index)=>'<section class="weeklySection"><div class="weeklySectionNo">'+String(index+1).padStart(2,'0')+'</div><div class="weeklySectionBody"><h3>'+esc(section.title||'')+'</h3>'+(section.program?'<div class="weeklyProgram">'+formatContent(section.program)+'</div>':'')+(section.summary?'<div class="weeklySummary"><div class="weeklyInsightTitle">배경과 내용의 흐름</div>'+formatContent(section.summary)+'</div>':'')+weeklyListBlock('더 깊이 살펴볼 점',section.insights,'deeper')+weeklyListBlock('다양한 교훈',section.lessons,'lesson')+weeklyListBlock('적용할 수 있는 방향',section.applications,'apply')+(section.resources?.length?'<details class="weeklySources"><summary>근거가 된 공식 자료 '+section.resources.length+'개</summary><div class="weeklyResources">'+section.resources.map(weeklyResourceHtml).join('')+'</div></details>':'')+'</div></section>').join('')+'</article>';
+  return '<article class="weeklyDoc"><div class="weeklyDocHead"><div class="weeklyWeek">'+esc(x.weekLabel||x.subcategory||'이번 주')+'</div><h2>'+esc(x.title)+'</h2>'+(x.scripture?'<div class="scripture">'+scriptureHtml(x.scripture)+'</div>':'')+(x.intro?'<p>'+esc(x.intro)+'</p>':'')+(x.source?'<a class="weeklyMainLink" target="_blank" rel="noopener" href="'+esc(jwLibraryUrl(x.source))+'">공식 원문 열기 ↗</a>':'')+'</div>'+sections.map((section,index)=>'<section class="weeklySection"><div class="weeklySectionNo">'+String(index+1).padStart(2,'0')+'</div><div class="weeklySectionBody"><h3>'+esc(section.title||'')+'</h3>'+(section.program?'<div class="weeklyProgram">'+formatContent(section.program)+'</div>':'')+(section.summary?'<div class="weeklySummary"><div class="weeklyInsightTitle">'+esc(section.summaryLabel||'배경과 내용의 흐름')+'</div>'+formatContent(section.summary)+'</div>':'')+weeklyStudyBlocksHtml(section.studyBlocks)+weeklyListBlock('더 깊이 살펴볼 점',section.insights,'deeper')+weeklyListBlock('다양한 교훈',section.lessons,'lesson')+weeklyListBlock('적용할 수 있는 방향',section.applications,'apply')+(section.resources?.length?'<details class="weeklySources"><summary>근거가 된 공식 자료 '+section.resources.length+'개</summary><div class="weeklyResources">'+section.resources.map(weeklyResourceHtml).join('')+'</div></details>':'')+'</div></section>').join('')+'</article>';
 }
 function renderWeeklyPrep(base,q){
   const weekly=base.filter(x=>x.weekly===true);
@@ -255,7 +264,7 @@ function renderWeeklyPrep(base,q){
   if(!types.includes(sub))sub=types[0];
   $('#subcats').innerHTML=types.map(type=>'<button class="chip '+(sub===type?'active':'')+'" data-sub="'+esc(type)+'">'+esc(type)+'</button>').join('');
   const rows=weekly.filter(x=>x.meetingType===sub&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
-  $('#list').innerHTML='<div class="weeklyNotice"><b>이번 주 깊이 연구 자료</b><span>배경과 관찰점·교훈·적용·연결 성구 중 필요한 내용을 골라 보세요.</span></div>'+(rows.length?rows.sort((a,b)=>String(b.weekStart||'').localeCompare(String(a.weekStart||''))).map(weeklyMeetingHtml).join(''):'<div class="empty">검색 결과가 없습니다.</div>');
+  $('#list').innerHTML='<div class="weeklyNotice"><b>이번 주 깊이 연구 자료</b><span>성경 읽기 범위와 프로그램별 요점·질문을 따라 깊이 살펴보세요.</span></div>'+(rows.length?rows.sort((a,b)=>String(b.weekStart||'').localeCompare(String(a.weekStart||''))).map(weeklyMeetingHtml).join(''):'<div class="empty">검색 결과가 없습니다.</div>');
 }
 function card(x){
   return '<article class="card compact" data-open="'+x.id+'"><div class="cardTop"><div><div class="meta">'+esc(x.subcategory)+'</div><h3>'+esc(x.title)+'</h3>'+(x.scripture?'<div class="scripture">'+scriptureHtml(x.scripture)+'</div>':'')+'</div><span>'+(x.favorite?'⭐':'')+'</span></div><div class="cardActions"><button class="fav" data-fav="'+x.id+'">'+(x.favorite?'즐겨찾기 해제':'☆ 즐겨찾기')+'</button><button data-edit="'+x.id+'">수정</button><button class="danger" data-del="'+x.id+'">삭제</button></div></article>';
