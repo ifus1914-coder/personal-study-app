@@ -1,4 +1,4 @@
-const SEED=[...(window.APP_SEED||[]),...(window.LFF_INTROS||[]),...(window.CIRCUIT_20261101||[])].map(x=>({...x,favorite:false,source:x.source||''}));
+const SEED=[...(window.APP_SEED||[]),...(window.LFF_INTROS||[]),...(window.CIRCUIT_20261101||[]),...(window.WEEKLY_MEETING||[])].map(x=>({...x,favorite:false,source:x.source||''}));
 if(window.MINISTRY_SHORT){for(const s of SEED){const p=window.MINISTRY_SHORT[s.id];if(p)Object.assign(s,p)}}
 const BUILTIN=new Set(SEED.map(x=>x.id));
 const STATE_KEY='personalStudyStateV2';
@@ -228,6 +228,22 @@ function formatContent(v){
   const s=String(v||'').replace(/\\n/g,'\n');
   return s.split(/\n\s*\n/).map(p=>'<p class="para">'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
 }
+function weeklyResourceHtml(r){
+  return '<div class="weeklyResource"><div><b>'+esc(r.title||'공식 자료')+'</b>'+(r.note?'<p>'+esc(r.note)+'</p>':'')+'</div>'+(r.url?'<a class="weeklyResourceLink" target="_blank" rel="noopener" href="'+esc(jwLibraryUrl(r.url))+'">JW Library로 열기 ↗</a>':'')+'</div>';
+}
+function weeklyMeetingHtml(x){
+  const sections=Array.isArray(x.sections)?x.sections:[];
+  return '<article class="weeklyDoc"><div class="weeklyDocHead"><div class="weeklyWeek">'+esc(x.weekLabel||x.subcategory||'이번 주')+'</div><h2>'+esc(x.title)+'</h2>'+(x.scripture?'<div class="scripture">'+scriptureHtml(x.scripture)+'</div>':'')+(x.intro?'<p>'+esc(x.intro)+'</p>':'')+(x.source?'<a class="weeklyMainLink" target="_blank" rel="noopener" href="'+esc(jwLibraryUrl(x.source))+'">공식 프로그램 열기 ↗</a>':'')+'</div>'+sections.map((section,index)=>'<section class="weeklySection"><div class="weeklySectionNo">'+String(index+1).padStart(2,'0')+'</div><div class="weeklySectionBody"><h3>'+esc(section.title||'')+'</h3>'+(section.program?'<div class="weeklyProgram">'+formatContent(section.program)+'</div>':'')+(section.resources?.length?'<div class="weeklyResources"><div class="weeklyResourcesTitle">관련 공식 자료 '+section.resources.length+'개</div>'+section.resources.map(weeklyResourceHtml).join('')+'</div>':'')+'</div></section>').join('')+'</article>';
+}
+function renderWeeklyPrep(base,q){
+  const weekly=base.filter(x=>x.weekly===true);
+  const types=['평일 집회','파수대 연구'].filter(type=>weekly.some(x=>x.meetingType===type));
+  if(!types.length){$('#subcats').innerHTML='';$('#list').innerHTML='<div class="empty">이번 주 자료를 준비하고 있습니다.</div>';return}
+  if(!types.includes(sub))sub=types[0];
+  $('#subcats').innerHTML=types.map(type=>'<button class="chip '+(sub===type?'active':'')+'" data-sub="'+esc(type)+'">'+esc(type)+'</button>').join('');
+  const rows=weekly.filter(x=>x.meetingType===sub&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+  $('#list').innerHTML='<div class="weeklyNotice"><b>이번 주 자료함</b><span>질문의 답이 아니라 공식 연구 자료를 모아 놓았습니다.</span></div>'+(rows.length?rows.sort((a,b)=>String(b.weekStart||'').localeCompare(String(a.weekStart||''))).map(weeklyMeetingHtml).join(''):'<div class="empty">검색 결과가 없습니다.</div>');
+}
 function card(x){
   return '<article class="card compact" data-open="'+x.id+'"><div class="cardTop"><div><div class="meta">'+esc(x.subcategory)+'</div><h3>'+esc(x.title)+'</h3>'+(x.scripture?'<div class="scripture">'+scriptureHtml(x.scripture)+'</div>':'')+'</div><span>'+(x.favorite?'⭐':'')+'</span></div><div class="cardActions"><button class="fav" data-fav="'+x.id+'">'+(x.favorite?'즐겨찾기 해제':'☆ 즐겨찾기')+'</button><button data-edit="'+x.id+'">수정</button><button class="danger" data-del="'+x.id+'">삭제</button></div></article>';
 }
@@ -236,10 +252,11 @@ function render(){
   if(!cats.includes(tab))tab=cats.find(x=>x!==FAVORITES_CAT)||FAVORITES_CAT;
   $('#tabs').innerHTML=cats.map(c=>'<button class="'+(tab===c?'active':'')+'" data-tab="'+esc(c)+'">'+esc(c)+'</button>').join('');
   let base=tab===FAVORITES_CAT?data.filter(x=>x.favorite):data.filter(x=>x.category===tab);
+  const q=$('#search').value.trim().toLowerCase();
+  if(tab==='집회준비'){renderWeeklyPrep(base,q);return}
   const subs=['전체',...new Set(base.map(x=>x.subcategory).filter(Boolean))];
   if(!subs.includes(sub))sub='전체';
-  $('#subcats').innerHTML=subs.map(s=>'<button class="chip '+(sub===s?'active':'')+'" data-sub="'+s+'">'+s+'</button>').join('');
-  const q=$('#search').value.trim().toLowerCase();
+  $('#subcats').innerHTML=subs.map(s=>'<button class="chip '+(sub===s?'active':'')+'" data-sub="'+esc(s)+'">'+esc(s)+'</button>').join('');
   const rows=base.filter(x=>(sub==='전체'||x.subcategory===sub)&&(!q||[x.title,x.scripture,x.content,x.application,(x.keywords||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   $('#list').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty">해당 자료가 없습니다.<br>＋ 새 자료로 직접 추가할 수 있습니다.</div>';
 }
@@ -356,7 +373,7 @@ $('#form').onsubmit=e=>{
 let deferred;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
 $('#installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true}};
-if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?v=46',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});if('caches'in window)caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('personal-study-v')&&k!=='personal-study-v46').map(k=>caches.delete(k))))}
+if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?v=48',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});if('caches'in window)caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('personal-study-v')&&k!=='personal-study-v48').map(k=>caches.delete(k))))}
 render();
 if(authSession){setSyncButton('로그인됨');syncNow(true)}else{setSyncButton('동기화')}
 window.addEventListener('online',()=>{if(authSession)syncNow(false)});
