@@ -50,3 +50,29 @@
 .weeklyStudyPoints>li{margin:12px 0;line-height:1.75;color:#343d32}
 .weeklyStudyPoints .weeklyItemScripture{background:#f8faf7}
 @media(max-width:640px){.weeklyStudyBlocks{gap:14px}.weeklyStudyBlock{padding:15px}.weeklyStudyBlock h4{font-size:17px}.weeklyStudyFocus{padding:12px}.weeklyStudyFocus p{font-size:13.5px}.weeklyStudyPoints{padding-left:18px}}
+
+
+.weeklyResearchStack{display:grid;gap:14px;margin-top:16px}
+.weeklyResearchGroup>h4{margin:4px 0 0;font-size:17px;color:#334331}
+.weeklyResearchGroup>.weeklyResearchStack{margin-top:10px}
+.weeklyResearchCard{min-width:0;padding:18px;border:1px solid #dedfd6;border-radius:14px;background:#fff}
+.weeklyResearchCard h4,.weeklyResearchCard h5{margin:6px 0;font-size:17px;line-height:1.48;color:#303c2e}
+.weeklyResearchParagraph h5{margin-top:0;font-size:15px}
+.weeklyResearchEyebrow{color:#50644a;font-size:12px;font-weight:800}
+.weeklyResearchFocus,.weeklyResearchNote,.weeklyResearchConnection p,.weeklyResearchEvidence p,.weeklyResearchVerse p{margin:6px 0 0;line-height:1.65}
+.weeklyResearchNote{color:#586456;font-size:.92rem}
+.weeklyResearchParagraph{margin-top:11px}
+.weeklyResearchParagraph+.weeklyResearchParagraph{border-top:1px solid #dedfd6;padding-top:14px}
+.weeklyResearchVerseGroup{margin-top:12px}
+.weeklyResearchVerseGroup ul,.weeklyResearchEvidence{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.weeklyResearchVerse,.weeklyResearchEvidence>li{min-width:0;padding:10px 12px;background:#f3f6f1;border-radius:9px}
+.weeklyResearchVerseRef{font-weight:800}
+.weeklyResearchVerse p,.weeklyResearchEvidence p{font-size:.94rem;color:#384736}
+.weeklyResearchVerse b{color:#40533b}
+.weeklyResearchConnection{margin-top:13px;padding:10px 12px;border-left:3px solid #829477;background:#f8f7f2;border-radius:0 8px 8px 0}
+.weeklyResearchConnection b,.weeklyResearchSourceTitle{font-size:.86rem;font-weight:800;color:#425940}
+.weeklyResearchSources{margin-top:15px}
+.weeklyResearchSources .weeklyResources{margin-top:6px}
+.weeklyResearchSources .weeklyResource{padding:9px 11px}
+.weeklyResearchRecap{margin-top:14px}
+@media(max-width:640px){.weeklyResearchCard{padding:13px}.weeklyResearchCard h4,.weeklyResearchCard h5{font-size:16px}.weeklyResearchVerse,.weeklyResearchEvidence>li{padding:9px 10px}}
