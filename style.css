@@ -76,3 +76,5 @@
 .weeklyResearchSources .weeklyResource{padding:9px 11px}
 .weeklyResearchRecap{margin-top:14px}
 @media(max-width:640px){.weeklyResearchCard{padding:13px}.weeklyResearchCard h4,.weeklyResearchCard h5{font-size:16px}.weeklyResearchVerse,.weeklyResearchEvidence>li{padding:9px 10px}}
+
+.weeklyOfficialWeek{color:#314f34;font-weight:800;text-underline-offset:2px}
